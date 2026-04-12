@@ -1,0 +1,43 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=13.0
+python-multipart>=0.0.12
+
+# ── LangChain / LangGraph ─────────────────────────────────────────────────────
+langchain>=0.3.0
+langchain-core>=0.3.0
+langgraph>=0.2.0
+
+# LLM provider packages — all installed; only the configured one is used
+langchain-groq>=0.2.0          # LLM_PROVIDER=groq    (fast cloud API, default)
+langchain-ollama>=0.2.0        # LLM_PROVIDER=ollama  (local, free)
+langchain-anthropic>=0.3.0     # LLM_PROVIDER=anthropic
+langchain-openai>=0.2.0        # LLM_PROVIDER=openai
+
+# ── Anthropic SDK ─────────────────────────────────────────────────────────────
+anthropic>=0.40.0
+
+# ── OpenAI SDK (used for pgvector embeddings when OPENAI_API_KEY is set) ──────
+openai>=1.50.0
+
+# ── Browser automation ────────────────────────────────────────────────────────
+playwright>=1.48.0
+
+# ── System monitoring ─────────────────────────────────────────────────────────
+psutil>=6.0.0
+
+# ── Desktop GUI automation (cross-platform: Windows / Linux X11 / macOS) ──────
+pyautogui>=0.9.54
+Pillow>=10.0.0                 # required by pyautogui for screenshots
+pygetwindow>=0.0.9             # Windows window management (safe to install on all OS)
+
+# ── Database ──────────────────────────────────────────────────────────────────
+psycopg2-binary>=2.9.0
+pgvector>=0.3.0
+sqlalchemy>=2.0.0
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python -c \"from backend.main import app; print\\('Import OK, app:', app.title\\)\")",
+      "Bash(.venv/Scripts/python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000)",
+      "Bash(taskkill /PID 11152 /F)",
+      "Bash(taskkill //PID 11152 //F)",
+      "Bash(python -c ':*)"
+    ]
+  }
+}
