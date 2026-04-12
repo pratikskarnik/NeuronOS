@@ -20,10 +20,11 @@ Supported LLM providers (set LLM_PROVIDER in .env):
   anthropic — Anthropic API (requires ANTHROPIC_API_KEY)
   openai    — OpenAI API (requires OPENAI_API_KEY)
 """
+import json
 import logging
 from typing import Annotated
 
-from langchain_core.messages import AnyMessage, SystemMessage
+from langchain_core.messages import AnyMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, add_messages
 from langgraph.prebuilt import ToolNode
@@ -137,12 +138,46 @@ def _build_llm():
         raise ValueError(f"Unknown LLM_PROVIDER: {provider!r}. Choose groq/ollama/anthropic/openai.")
 
 
+def _sanitize_tool_messages(messages: list) -> list:
+    """
+    Ensure every ToolMessage has a non-empty string content.
+
+    Groq (and some other providers) reject ToolMessages whose content is an
+    empty string, None, or an empty list. This can happen when a tool returns
+    [] or {} and LangChain passes the raw Python object as the content field.
+    """
+    sanitized = []
+    for msg in messages:
+        if isinstance(msg, ToolMessage):
+            content = msg.content
+            if isinstance(content, str):
+                if not content.strip():
+                    content = "(no output)"
+            elif isinstance(content, list):
+                if not content:
+                    content = "(no output)"
+                else:
+                    content = json.dumps(content)
+            elif content is None:
+                content = "(no output)"
+            else:
+                content = json.dumps(content)
+            if content != msg.content:
+                msg = ToolMessage(
+                    content=content,
+                    tool_call_id=msg.tool_call_id,
+                    name=getattr(msg, "name", None),
+                )
+        sanitized.append(msg)
+    return sanitized
+
+
 def build_graph():
     """Construct and compile the LangGraph StateGraph."""
     model = _build_llm().bind_tools(ALL_TOOLS)
 
     async def agent_node(state: AgentState) -> dict:
-        messages = [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
+        messages = [SystemMessage(content=SYSTEM_PROMPT)] + _sanitize_tool_messages(state["messages"])
         response = await model.ainvoke(messages)
         return {"messages": [response]}
 

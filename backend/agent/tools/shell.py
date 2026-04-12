@@ -81,7 +81,7 @@ def _shell_args(command: str) -> list[str]:
 # ── Tool implementations ───────────────────────────────────────────────────────
 
 @tool
-async def run_command(command: str, timeout: int = 30, cwd: str = None) -> dict[str, Any]:
+async def run_command(command: str, timeout: int = 30, cwd: str | None = None) -> dict[str, Any]:
     """
     Execute a shell command and return stdout, stderr, exit_code, and duration.
     On Windows commands run in PowerShell; on Linux they run in bash.
@@ -200,16 +200,20 @@ def list_directory(path: str = "~") -> list[dict[str, Any]]:
 
 
 @tool
-def search_files(path: str, pattern: str) -> list[str]:
+def search_files(path: str, pattern: str) -> str:
     """
     Recursively find files matching a glob pattern under a directory.
+    Returns a newline-separated list of matching paths, or a message if none found.
 
     Args:
         path: Root directory to search.
-        pattern: Glob pattern (e.g. '*.py', '**/*.json', '*.log').
+        pattern: Glob pattern (e.g. '*.py', '**/*.json', '*.log', 'Pratik*').
     """
     try:
         base = Path(path).expanduser().resolve()
-        return [str(m) for m in sorted(base.rglob(pattern))[:200]]
+        matches = [str(m) for m in sorted(base.rglob(pattern))[:200]]
+        if not matches:
+            return f"No files found matching '{pattern}' in {base}"
+        return "\n".join(matches)
     except Exception as e:
-        return [f"Error: {e}"]
+        return f"Error: {e}"
